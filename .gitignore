@@ -1,0 +1,9 @@
+merged_respond/
+merged_resist/
+__pycache__/
+*.pyc
+*.pyo
+*.pkl
+*.png
+*.npz
+.DS_Store

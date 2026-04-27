@@ -1,0 +1,69 @@
+
+1. Confrontare riproduzione test con PCA
+2. Scatterplot FC
+3. FCD
+4. CS anche fra FCD e Lag Corr.
+5. Studiare correlazioni piu sbagliate; e' il modello che decade troppo o sono i dati fmri?
+
+
+    #Example 2: Gaussian smoothing
+
+    """results = main_one_subject(
+        folder_ID="merged_resist",
+        subject_ID="1009623",
+        ridge=1e-6,
+        transient=20,
+        spectral_radius=0.5,
+        Hstd=0.1,
+        N=2000,
+        tau=1.5,
+        reservoir_dt=0.007,
+        data_dt=0.7,
+        noise_std=0.1,
+        lag=10,
+        train_length=350,
+        interpolate_input=True,
+        seed=None,
+        variance_threshold=0.995,
+        filter_type="gaussian",
+        sampling_rate=None,
+        lowpass_cutoff=None,
+        lowpass_order=1,
+        gaussian_sigma_samples=1.0,
+    )"""
+
+
+"""results = main_one_subject(
+        folder_ID="merged_resist",
+        subject_ID="1009623",
+        ridge=1e-6,
+        transient=40,
+        spectral_radius=0.5,
+        Hstd=0.1,
+        N=1000,
+        tau=1.8,
+        reservoir_dt=0.007,
+        data_dt=0.7,
+        noise_std=0.025,
+        lag=10,
+        train_length=350,
+        interpolate_input=True,
+        seed=None,
+        variance_threshold=0.92,
+        filter_type="lowpass",
+        sampling_rate=1 / 0.7,
+        lowpass_cutoff=0.1,
+        lowpass_order=1,
+        gaussian_sigma_samples=None,
+    )"""
+
+
+
+DA FARE:
+
+1. Qualche tipo di heatmap per i poli
+3. Tentare introduzione rumore reservoir: che effetto ha?    
+4. Tentare di aumentare/diminuire numero PC: che effetto ha?  
+5. Aggiungere FCD 
+7. Documentare tutto
+8. Creare il git
