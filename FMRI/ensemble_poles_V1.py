@@ -565,33 +565,56 @@ def plot_weighted_pole_kde(
 
 
 if __name__ == "__main__":
-    subject_ID = "1039613"
+    import os
+    import re
+
     folder_ID = "merged_resist"
+    results_root = "results"
 
-    save_folder = f"results/{subject_ID}_{folder_ID}"
-    os.makedirs(save_folder, exist_ok=True)
+    pattern = re.compile(rf"^(?P<subject>.+)_{re.escape(folder_ID)}$")
 
-    results_path = os.path.join(save_folder, "top_results.pkl")
-    savepath = os.path.join(save_folder, "poles_kde.png")
+    subject_folders = []
+    for entry in sorted(os.listdir(results_root)):
+        full_path = os.path.join(results_root, entry)
+        if os.path.isdir(full_path) and pattern.match(entry):
+            subject_folders.append(entry)
 
-    plot_weighted_pole_kde(
-        results_path=results_path,
-        dt=0.7,
-        savepath=savepath,
-        stable_only=False,               # True -> keep only |lambda| < 1
-        min_importance_quantile=0.8,     # keep top 20% importance within each result
-        top_k_results=None,              # or set an int
-        bw_method="scott",               # or float like 0.15, 0.2, ...
-        gridsize=320,
-        cmap="magma",
-        kde_sharpen_gamma=0.5,          # bigger -> darker faster / sharper contrast
-        point_alpha=0.45,
-        min_importance = 0.1,
-        point_size=2,
-        figsize=(13, 6),
-        show=False,                      # save without opening
-        save_zoom=True,
-        zoom_quantiles=(0.1, 0.90),
-        zoom_pad_frac=0.15,
-        variable_point_size=False,       # True if you want important points larger too
-    )
+    print(f"Found {len(subject_folders)} subject folders.")
+
+    for entry in subject_folders:
+        subject_ID = pattern.match(entry).group("subject")
+        save_folder = os.path.join(results_root, entry)
+        results_path = os.path.join(save_folder, "top_results.pkl")
+        savepath = os.path.join(save_folder, "poles_kde.png")
+
+        if not os.path.exists(results_path):
+            print(f"[skip] {subject_ID}: missing {results_path}")
+            continue
+
+        print(f"[run] {subject_ID}")
+
+        try:
+            plot_weighted_pole_kde(
+                results_path=results_path,
+                dt=0.7,
+                savepath=savepath,
+                stable_only=False,
+                min_importance_quantile=0.8,
+                top_k_results=None,
+                bw_method="scott",
+                gridsize=320,
+                cmap="magma",
+                kde_sharpen_gamma=0.5,
+                point_alpha=0.45,
+                min_importance=0.1,
+                point_size=2,
+                figsize=(13, 6),
+                show=False,
+                save_zoom=True,
+                zoom_quantiles=(0.1, 0.90),
+                zoom_pad_frac=0.15,
+                variable_point_size=False,
+            )
+            print(f"[done] {subject_ID}")
+        except Exception as e:
+            print(f"[fail] {subject_ID}: {e}")

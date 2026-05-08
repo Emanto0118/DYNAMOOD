@@ -48,7 +48,7 @@ def main_one_subject(
         folder_ID, subject_ID, demean_and_detrend=demean_and_detrend
     )
     train = p_data[:train_length]
-    test = p_data[train_length - 1:]
+    test = p_data[train_length:]
     test_size = test.shape[0]
 
     input_dim = p_data.shape[1]
@@ -221,14 +221,15 @@ def find_best_hyperparameters(
     return top_results
 
 
-top_results = find_best_hyperparameters(
-    demean_and_detrend=True,
-    top_k=10,
-)
+if __name__ == "__main__":
+    top_results = find_best_hyperparameters(
+        demean_and_detrend=True,
+        top_k=10,
+    )
 
-print("Top results:")
-for i, r in enumerate(top_results, start=1):
-    print(i, r["score"], r["ridge"], r["spectral_radius"], r["N"], r["timescale"])
+    print("Top results:")
+    for i, r in enumerate(top_results, start=1):
+        print(i, r["score"], r["ridge"], r["spectral_radius"], r["N"], r["timescale"])
 
 
 

@@ -154,3 +154,94 @@ def autocorrelation_distribution_score(X, Xhat_list, lag, eps=1e-8):
     }
 
     return results
+
+
+def trajectory_reliability_score(true_test, pred_list, q_low=0.1, q_high=0.9):
+    """
+    Quantify how well the true test trajectory is captured by an ensemble of
+    predicted trajectories.
+
+    Parameters
+    ----------
+    true_test : ndarray of shape (T, P)
+        Ground-truth test trajectory in observation space.
+    pred_list : list of ndarray, each of shape (T, P)
+        Ensemble of predicted trajectories.
+    q_low : float
+        Lower quantile for the predictive ribbon.
+    q_high : float
+        Upper quantile for the predictive ribbon.
+
+    Returns
+    -------
+    metrics : dict
+        Dictionary with:
+        - rmse_mean
+        - rmse_median
+        - best_sample_rmse
+        - mean_sample_rmse
+        - coverage
+        - mean_band_width
+        - mean_outside_distance
+        - cosine_mean
+    """
+    true_test = np.asarray(true_test, dtype=float)
+
+    if true_test.ndim != 2:
+        raise ValueError("true_test must have shape (T, P).")
+
+    if len(pred_list) == 0:
+        raise ValueError("pred_list must contain at least one trajectory.")
+
+    preds = [np.asarray(x, dtype=float) for x in pred_list]
+
+    T, P = true_test.shape
+    for i, x in enumerate(preds):
+        if x.shape != (T, P):
+            raise ValueError(
+                f"Each predicted trajectory must have shape {(T, P)}. "
+                f"Element {i} has shape {x.shape}."
+            )
+
+    X = np.stack(preds, axis=0)  # (K, T, P)
+
+    mean_pred = np.mean(X, axis=0)
+    median_pred = np.median(X, axis=0)
+
+    low = np.quantile(X, q_low, axis=0)
+    high = np.quantile(X, q_high, axis=0)
+
+    rmse_mean = np.sqrt(np.mean((true_test - mean_pred) ** 2))
+    rmse_median = np.sqrt(np.mean((true_test - median_pred) ** 2))
+
+    sample_rmses = np.array(
+        [np.sqrt(np.mean((x - true_test) ** 2)) for x in preds],
+        dtype=float,
+    )
+
+    inside = (true_test >= low) & (true_test <= high)
+    coverage = np.mean(inside)
+    mean_band_width = np.mean(high - low)
+
+    outside_distance = np.where(
+        true_test < low,
+        low - true_test,
+        np.where(true_test > high, true_test - high, 0.0),
+    )
+    mean_outside_distance = np.mean(outside_distance)
+
+    v1 = true_test.ravel()
+    v2 = mean_pred.ravel()
+    den = np.linalg.norm(v1) * np.linalg.norm(v2)
+    cosine_mean = np.dot(v1, v2) / den if den > 0 else np.nan
+
+    return {
+        "rmse_mean": float(rmse_mean),
+        "rmse_median": float(rmse_median),
+        "best_sample_rmse": float(np.min(sample_rmses)),
+        "mean_sample_rmse": float(np.mean(sample_rmses)),
+        "coverage": float(coverage),
+        "mean_band_width": float(mean_band_width),
+        "mean_outside_distance": float(mean_outside_distance),
+        "cosine_mean": float(cosine_mean),
+    }
